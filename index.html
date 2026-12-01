@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Narudžbe knjiga</title>
+<link rel="icon" href="/knjige.ico">
 <style>
   :root { --plava: #1f5f99; --siva: #f3f4f6; --rub: #d1d5db; --crvena: #b91c1c; --zelena: #15803d; }
   * { box-sizing: border-box; }
@@ -150,7 +151,8 @@ function poruka(tekst, greska) {
 async function zatvoriProgram() {
   if (!confirm('Zatvoriti program? Predbilježbe s interneta neće raditi dok ga ponovno ne pokrenete.')) return;
   await api('/api/ugasi', {});
-  document.body.innerHTML = '<p style="padding:40px;font-size:18px">Program je zatvoren. Ovu karticu preglednika možete zatvoriti.<br>Ponovno ga pokrenite ikonom "Narudžbe knjiga" na radnoj površini.</p>';
+  document.body.innerHTML = '<p style="padding:40px;font-size:18px">Program je zatvoren. Ovaj prozor možete zatvoriti.<br>Ponovno ga pokrenite ikonom "Narudžbe knjiga" na radnoj površini.</p>';
+  setTimeout(() => window.close(), 1500);
 }
 async function nadogradi(d) {
   const b = $('#nadBanner'); b.style.display = 'block'; b.textContent = '⏳ Nadograđujem program, pričekajte…';

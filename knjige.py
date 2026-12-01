@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import sqlite3
+import subprocess
 import sys
 import threading
 import time
@@ -28,7 +29,7 @@ import obrasci
 import popis
 import posta
 
-VERZIJA = '2026.11.29'
+VERZIJA = '2026.11.30'
 MAPA = os.path.dirname(os.path.abspath(__file__))
 BAZA = os.path.join(MAPA, 'knjige.db')
 CONFIG = os.path.join(MAPA, 'postavke.json')
@@ -1677,6 +1678,12 @@ class Handler(BaseHTTPRequestHandler):
         if u.path in ('/', '/index.html'):
             with open(os.path.join(MAPA, 'index.html'), 'rb') as f:
                 return self.posalji(200, f.read(), 'text/html; charset=utf-8')
+        if u.path in ('/favicon.ico', '/knjige.ico'):  # ikona prozora i kartice
+            put = os.path.join(MAPA, 'knjige.ico')
+            if os.path.exists(put):
+                with open(put, 'rb') as f:
+                    return self.posalji(200, f.read(), 'image/x-icon')
+            return self.posalji(404, b'')
         if u.path == '/logo.png':  # logo na ispisima - zamijenite datoteku logo.png u mapi programa
             put = os.path.join(MAPA, 'logo.png')
             if os.path.exists(put):
@@ -1762,6 +1769,33 @@ def uvoz_starog(mapa):
               % (len(po_broju), len(kompleti), len(narudzbe), len(stavke)))
 
 
+def _nadji_preglednik():
+    """Edge (postoji na svakom Windowsu 10/11) ili Chrome - za otvaranje programa u vlastitom prozoru."""
+    if os.name != 'nt':
+        return None
+    mape = [os.environ.get(k) for k in ('ProgramFiles(x86)', 'ProgramFiles', 'LOCALAPPDATA')]
+    for rel in (r'Microsoft\Edge\Application\msedge.exe', r'Google\Chrome\Application\chrome.exe'):
+        for m in mape:
+            if m and os.path.isfile(os.path.join(m, rel)):
+                return os.path.join(m, rel)
+    return None
+
+
+def otvori_prozor(url, cfg=None):
+    """Otvori program u vlastitom prozoru (bez trake za adresu i kartica). Ako ne uspije - obični preglednik."""
+    if (cfg or {}).get('vlastiti_prozor', True):
+        exe = _nadji_preglednik()
+        if exe:
+            try:
+                subprocess.Popen([exe, '--app=' + url, '--user-data-dir=' + os.path.join(MAPA, 'prozor'),
+                                  '--no-first-run', '--no-default-browser-check', '--start-maximized'],
+                                 close_fds=True, creationflags=getattr(subprocess, 'DETACHED_PROCESS', 0))
+                return
+            except OSError as e:
+                print('Vlastiti prozor se nije otvorio, otvaram preglednik:', e)
+    webbrowser.open(url)
+
+
 def main():
     if sys.stdout is None:  # pokrenuto bez prozora (pythonw) - poruke idu u datoteku
         sys.stdout = sys.stderr = open(os.path.join(MAPA, 'program.log'), 'a', encoding='utf-8', buffering=1)
@@ -1816,7 +1850,7 @@ def main():
     with socket.socket() as s:  # program već radi - samo otvori preglednik
         if s.connect_ex(('127.0.0.1', int(cfg['port']))) == 0:
             if '--bez-preglednika' not in sys.argv:
-                webbrowser.open(url)
+                otvori_prozor(url, cfg)
             return
     srv = ThreadingHTTPServer((adresa, int(cfg['port'])), Handler)
     Handler.server_ref = srv
@@ -1828,7 +1862,7 @@ def main():
             print('Predbilježba se nije pokrenula:', e)
     print('Program radi na', url, '- ne zatvarajte ovaj prozor.')
     if '--bez-preglednika' not in sys.argv:
-        threading.Thread(target=lambda: (time.sleep(1), webbrowser.open(url)), daemon=True).start()
+        threading.Thread(target=lambda: (time.sleep(1), otvori_prozor(url, cfg)), daemon=True).start()
     threading.Thread(target=kopije_u_pozadini, daemon=True).start()  # jedna automatska kopija dnevno
     srv.serve_forever()
 
