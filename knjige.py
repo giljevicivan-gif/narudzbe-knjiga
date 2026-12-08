@@ -29,7 +29,7 @@ import obrasci
 import popis
 import posta
 
-VERZIJA = '2026.12.08'
+VERZIJA = '2026.12.09'
 MAPA = os.path.dirname(os.path.abspath(__file__))
 BAZA = os.path.join(MAPA, 'knjige.db')
 CONFIG = os.path.join(MAPA, 'postavke.json')

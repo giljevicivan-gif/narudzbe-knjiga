@@ -21,7 +21,14 @@
   .traka { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
   .traka .desno { margin-left: auto; display: flex; gap: 8px; }
   input, select, textarea, button { font: inherit; }
-  input, select, textarea { padding: 6px 8px; border: 1px solid var(--rub); border-radius: 4px; background: #fff; }
+  input, select, textarea { padding: 6px 8px; border: 1px solid #9ca3af; border-radius: 4px; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--plava); box-shadow: 0 0 0 3px rgba(31,95,153,.3); background: #f5faff; }
+  /* Obrazac narudžbe: polja jasno vidljiva, prazna obavezna polja žuta, polje u kojem se piše plavo */
+  .unos .polja label { font-size: 14px; font-weight: 600; color: #111827; }
+  .unos .polja input, .unos .polja select, .unos .polja textarea, .unos #traziKnjigu, .unos #komplet, .unos #akontacija { border: 2px solid #6b7280; border-radius: 6px; padding: 8px 10px; }
+  .unos .polja input:invalid, .unos .polja select:invalid { background: #fef9c3; border-color: #d97706; }
+  .unos .polja input:focus, .unos .polja select:focus, .unos .polja textarea:focus, .unos #traziKnjigu:focus, .unos #komplet:focus, .unos #akontacija:focus { border-color: var(--plava); background: #f5faff; box-shadow: 0 0 0 4px rgba(31,95,153,.3); }
+  .obv { color: var(--crvena); font-weight: 700; margin-left: 2px; }
   textarea { width: 100%; min-height: 60px; }
   button { padding: 6px 14px; border: 1px solid var(--rub); border-radius: 4px; background: #fff; cursor: pointer; }
   button:hover { background: var(--siva); }
@@ -650,12 +657,13 @@ async function ispisPopisa() {
 async function stranicaNarudzba(id) {
   const n = id ? await api('/api/narudzba?id=' + id) : { kupac: '', telefon: '', skola_id: '', razred: '', akontacija: 0, nacin_pl: '', napomena: '', status: 'naručeno', stavke: [] };
   $('#sadrzaj').innerHTML = `
+    <div class="unos">
     <h2>${id ? `Narudžba br. ${n.broj}/${n.godina} <span class="siv">${datum(n.datum)}</span>` : 'Nova narudžba'}</h2>
     <div class="polja">
-      <label>Telefon (mobitel)<input id="telefon" value="${esc(n.telefon)}" placeholder="upiši broj – stari kupci se popune sami"><span id="kupacPrijedlog"></span></label>
-      <label>Kupac (ime i prezime)<input id="kupac" value="${esc(n.kupac)}"></label>
-      <label>Škola<select id="skola">${skolaOpcije(n.skola_id)}<option value="+">+ nova škola…</option></select></label>
-      <label>Razred<select id="razred">${['', '1', '2', '3', '4', '5', '6', '7', '8'].map(r => `<option ${r == n.razred ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
+      <label><span>Telefon (mobitel)<span class="obv">*</span></span><input id="telefon" required value="${esc(n.telefon)}" placeholder="upiši broj – stari kupci se popune sami"><span id="kupacPrijedlog"></span></label>
+      <label><span>Kupac (ime i prezime)<span class="obv">*</span></span><input id="kupac" required value="${esc(n.kupac)}" placeholder="ime i prezime"></label>
+      <label><span>Škola<span class="obv">*</span></span><select id="skola" required>${skolaOpcije(n.skola_id)}<option value="+">+ nova škola…</option></select></label>
+      <label><span>Razred<span class="obv">*</span></span><select id="razred" required>${['', '1', '2', '3', '4', '5', '6', '7', '8'].map(r => `<option ${r == n.razred ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
     </div>
     <div class="okvir">
       <div class="traka"><b>Dodaj komplet:</b> <select id="komplet" style="min-width:280px"></select>
@@ -685,6 +693,7 @@ async function stranicaNarudzba(id) {
       <span class="siv">F2 = nova narudžba</span>
       ${id ? `<span id="obavijest"></span>` : ''}
       ${id ? '<div class="desno"><button class="opasno" onclick="obrisiNarudzbu()">Obriši narudžbu</button></div>' : ''}
+    </div>
     </div>`;
   S.n = n;
   api('/api/rabljene?status=' + encodeURIComponent('na stanju')).then(r => { S.rabljeneStanje = r; if ($('#stavke')) crtajStavke(); });
