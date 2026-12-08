@@ -525,7 +525,8 @@ async function ispisListica(ids = oznacene()) {
   if (!ids.length) return poruka('Označi narudžbe kvačicom.', true);
   const ns = await Promise.all(ids.map(id => api('/api/narudzba?id=' + id)));
   const p = S.postavke, da = '<span class="kv">✓</span>', ne = '<span class="kv"></span>', x = b => b ? da : ne;
-  $('#ispis').innerHTML = ns.map(n => {
+  // Lijevi rub malo širi: neki pisači odrežu par milimetara s lijeve strane.
+  $('#ispis').innerHTML = '<style>@page { size: A4; margin: 9mm 9mm 9mm 16mm; }</style>' + ns.map(n => {
     const uk = n.stavke.reduce((a, s) => a + s.cijena * s.kolicina, 0), ost = uk - n.akontacija;
     const god = `${n.godina}./${n.godina + 1}.`, pl = n.platitelj || '', imaPred = n.stavke.some(s => s.predmet);
     return `<div class="obrazac listic">
@@ -550,7 +551,7 @@ async function ispisListica(ids = oznacene()) {
         <div style="display:flex;justify-content:space-between;gap:12px"><div style="display:flow-root;flex:1;min-width:0"><img src="/logo.png" class="logo mali" alt="" onerror="this.remove()"><b>${esc(p.firma)}</b> · tel. ${esc(p.telefon)}<br>
           <b>POTVRDA O NARUDŽBI br. ${n.broj}/${n.godina}</b> · ${datum(n.datum)}<br>${esc(n.kupac)} · ${esc(n.skola || '')} ${esc(n.razred)}. r.</div>
           <div style="text-align:right">Knjiga: ${n.stavke.reduce((a, s) => a + s.kolicina, 0)} · ukupno ${kn(uk)}<br>Akontacija: <b>${kn(n.akontacija)}</b><br><b>Za platiti: ${kn(ost)}</b></div>
-          <div>${ean13(kodNarudzbe(n), 24)}</div></div>
+          <div style="text-align:center">${ean13(kodNarudzbe(n), 24)}<div class="siv" style="font-size:9px">Barkod za provjeru narudžbe</div></div></div>
         <div class="siv">Javit ćemo Vam se kad knjige stignu. Ponesite ovu potvrdu.</div></div>
     </div>`;
   }).join('');
