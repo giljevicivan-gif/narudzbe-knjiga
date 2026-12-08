@@ -15,7 +15,11 @@
   .okvir { background: #fff; border: 1px solid var(--rub); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
   h2 { font-size: 17px; margin: 0 0 10px; }
   label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: 14px; }
-  input, select, textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--rub); border-radius: 8px; background: #fff; }
+  input, select, textarea { width: 100%; font: inherit; padding: 10px; border: 2px solid #6b7280; border-radius: 8px; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--plava); background: #f5faff; box-shadow: 0 0 0 4px rgba(30,90,150,.3); }
+  input:invalid, select:invalid { background: #fef9c3; border-color: #d97706; }
+  input:invalid:focus, select:invalid:focus { background: #f5faff; border-color: var(--plava); }
+  .obv { color: #b91c1c; margin-left: 2px; }
   textarea { min-height: 70px; }
   .knjiga { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #eee; }
   .knjiga input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
@@ -70,15 +74,15 @@ async function start() {
   const skole = [...new Map(P.kompleti.map(k => [k.skola_id, k.skola])).entries()];
   $('#sadrzaj').innerHTML = `
     <div class="okvir"><h2>Udžbenici za školsku godinu ${P.sezona}./${P.sezona + 1}.</h2><p class="siv">${esc(P.tekst)}</p>
-      <label>Škola<select id="skola"><option value="">— odaberite školu —</option>${skole.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join('')}</select></label>
-      <label>Razred<select id="razred" disabled></select></label>
-      <div id="smjerKutija" style="display:none"><label>Smjer / program<select id="komplet"></select></label></div>
+      <label>Škola<span class="obv">*</span><select id="skola" required><option value="">— odaberite školu —</option>${skole.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join('')}</select></label>
+      <label>Razred<span class="obv">*</span><select id="razred" required disabled></select></label>
+      <div id="smjerKutija" style="display:none"><label>Smjer / program<span class="obv">*</span><select id="komplet" required></select></label></div>
     </div>
     <div class="okvir" id="knjigeKutija" style="display:none"><h2>Knjige</h2><p class="siv">Odznačite knjige koje već imate.</p>
       <div id="knjige"></div><div class="ukupno">Ukupno: <b id="ukupno"></b></div></div>
     <div class="okvir" id="podaciKutija" style="display:none"><h2>Vaši podaci</h2>
-      <label>Ime i prezime<input id="kupac" autocomplete="name" maxlength="80"></label>
-      <label>Mobitel (za obavijest kad knjige stignu)<input id="telefon" type="tel" autocomplete="tel" maxlength="30"></label>
+      <label>Ime i prezime<span class="obv">*</span><input id="kupac" autocomplete="name" maxlength="80" required minlength="3" placeholder="npr. Ana Horvat"></label>
+      <label>Mobitel (za obavijest kad knjige stignu)<span class="obv">*</span><input id="telefon" type="tel" autocomplete="tel" maxlength="30" required pattern="[^0-9]*([0-9][^0-9]*){8,}" placeholder="npr. 091 234 5678"></label>
       <label>E-mail (nije obavezno)<input id="email" type="email" autocomplete="email" maxlength="100"></label>
       <label>Napomena (nije obavezno)<textarea id="napomena" maxlength="500"></textarea></label>
       <input class="skriveno" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
