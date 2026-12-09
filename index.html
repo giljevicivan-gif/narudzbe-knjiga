@@ -43,7 +43,7 @@
   input[type=checkbox], input[type=radio] { width: 18px; height: 18px; vertical-align: -3px; cursor: pointer; }
   a.mali { display: inline-block; padding: 4px 10px; font-size: 14px; border: 1px solid #9ca3af; border-radius: 4px; text-decoration: none; color: inherit; white-space: nowrap; background: #fff; }
   table { border-collapse: collapse; width: 100%; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
   th { background: var(--siva); font-weight: 600; position: sticky; top: 0; }
   tbody tr:nth-child(even) { background: #f9fafb; }
   tr.klik:hover { background: #eef5fc; cursor: pointer; }
@@ -55,10 +55,20 @@
   .okvir { border: 1px solid var(--rub); border-radius: 6px; padding: 12px; margin-bottom: 14px; }
   a.okvir:hover { border-color: var(--plava); box-shadow: 0 2px 8px rgba(31,95,153,.25); }
   .status { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 14px; font-weight: 600; background: #fef3c7; }
-  .status.stiglo { background: #dbeafe; }
-  .status.preuzeto { background: #dcfce7; }
-  .status.otkazano { background: #fee2e2; text-decoration: line-through; }
-  .znacka { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 12px; background: #dcfce7; color: #166534; margin-left: 4px; }
+  .status { border: 1px solid #f59e0b; color: #92400e; padding: 1px 10px; }
+  .status.stiglo { background: #dbeafe; color: #1e40af; border-color: #3b82f6; }
+  .status.preuzeto { background: #dcfce7; color: #166534; border-color: #22c55e; }
+  .status.otkazano { background: #fee2e2; color: #991b1b; border-color: #fca5a5; text-decoration: line-through; }
+  td.dug { color: var(--crvena); font-weight: 700; }
+  td.placeno { color: #6b7280; }
+  .zaplatiti { background: #fef2f2; border: 2px solid var(--crvena); border-radius: 8px; padding: 4px 12px; font-size: 20px; }
+  .zaplatiti b { color: var(--crvena); }
+  .velbroj { font-size: 20px; font-weight: 700; color: var(--plava); }
+  .znacka.jaka { background: #dc2626; color: #fff; font-weight: 700; font-size: 13px; padding: 1px 7px; }
+  tr.kasni td { background: #fff7ed; }
+  main h3 { font-size: 18px; color: var(--plava); border-bottom: 2px solid #dbeafe; padding-bottom: 3px; margin: 16px 0 8px; }
+  .okvir > b:first-child, .okvir > summary > b:first-child { font-size: 17px; color: var(--plava); }
+  .znacka { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 13px; font-weight: 600; background: #dcfce7; color: #166534; margin-left: 4px; }
   .znacka.crvena { background: #fee2e2; color: #991b1b; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 50; display: flex; align-items: center; justify-content: center; }
   .modal-okvir { background: #fff; border-radius: 10px; padding: 16px; width: min(1100px, 95vw); height: 85vh; display: flex; flex-direction: column; }
@@ -116,7 +126,7 @@
   <a href="#danas">Danas</a>
   <a href="#narudzbe">Narudžbe</a>
   <a href="#nova">+ Nova narudžba</a>
-  <a href="#predbiljezbe">Predbilježbe <span id="brPred" class="znacka crvena" style="display:none"></span></a>
+  <a href="#predbiljezbe">Predbilježbe <span id="brPred" class="znacka jaka" style="display:none"></span></a>
   <a href="#stiglo">Stiglo</a>
   <a href="#nakladnici">Nakladnici</a>
   <a href="#kompleti">Kompleti</a>
@@ -130,7 +140,7 @@
 </header>
 <div id="nadBanner" style="display:none;background:#fef3c7;border-bottom:2px solid #f59e0b;padding:10px 16px;font-size:16px"></div>
 <div id="bazaBanner" style="display:none;background:#fee2e2;border-bottom:3px solid #b91c1c;padding:10px 16px;font-size:16px"></div>
-<div id="upozBanner" style="display:none;background:#eff6ff;border-bottom:2px solid #93c5fd;padding:8px 16px"></div>
+<div id="upozBanner" style="display:none;background:#fffbeb;border-left:6px solid #f59e0b;border-bottom:1px solid #fcd34d;padding:8px 16px"></div>
 <main id="sadrzaj"></main>
 <div id="ispis"></div>
 <div id="poruka"></div>
@@ -205,7 +215,7 @@ async function prikaziUpozorenja() {
   if (u.bez_barkoda) dijelovi.push(`<b>${u.bez_barkoda}</b> knjiga u kompletima nema barkod <button class="mali" id="uBarkod">Poveži s Vulpesom</button>`);
   if (u.bez_cijene) dijelovi.push(`<b>${u.bez_cijene}</b> knjiga u kompletima nema cijenu`);
   if (!dijelovi.length) { b.style.display = 'none'; return; }
-  b.innerHTML = `<div style="display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center">ℹ️ ${dijelovi.join('<span class="siv">·</span>')}
+  b.innerHTML = `<div style="display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center"><span style="font-size:18px">⚠️</span> ${dijelovi.map(x => `<span>${x}</span>`).join('<span class="siv">·</span>')}
     <button class="mali" id="uSakrij" style="margin-left:auto">Sakrij do sutra</button></div>`;
   b.style.display = 'block';
   $('#uSakrij').onclick = () => { try { localStorage.setItem('upozorenjaSkrivena', danas); } catch { } b.style.display = 'none'; };
@@ -466,11 +476,11 @@ async function stranicaNarudzbe() {
       || (/^\d{3,}$/.test(w) && String(n.telefon || '').replace(/\D/g, '').includes(w))));
     S.vidljiveNarudzbe = vidljive;
     const MAX = 300;
-    $('#redovi').innerHTML = vidljive.slice(0, MAX).map(n => `<tr class="klik" data-id="${n.id}">
+    $('#redovi').innerHTML = vidljive.slice(0, MAX).map(n => `<tr class="klik${cekaDana(n) >= +S.postavke.podsjetnik_dana ? ' kasni' : ''}" data-id="${n.id}">
       <td onclick="event.stopPropagation()"><input type="checkbox" class="oznaka" value="${n.id}"></td>
       <td>${n.broj}</td><td style="white-space:nowrap">${datum(n.datum)}</td><td>${esc(n.kupac)}${n.platitelj ? `<span class="znacka">${esc(n.platitelj)}</span>` : ''}</td><td style="white-space:nowrap">${esc(n.telefon)}</td><td>${esc(n.skola || '')}</td><td>${esc(n.razred)}</td>
-      <td class="br">${n.komada}</td><td class="br">${kn(n.iznos)}</td><td class="br">${kn(n.akontacija)}</td><td class="br">${kn(n.iznos - n.akontacija)}</td>
-      <td><span class="status ${n.status}">${n.status}</span>${cekaDana(n) >= +S.postavke.podsjetnik_dana ? `<span class="znacka crvena" title="Stiglo ${datum(n.stiglo_datum)}">⏰ ${cekaDana(n)} d</span>` : ''}</td>
+      <td class="br">${n.komada}</td><td class="br">${kn(n.iznos)}</td><td class="br">${kn(n.akontacija)}</td><td class="br ${!['naručeno', 'stiglo'].includes(n.status) ? 'placeno' : n.iznos - n.akontacija > 0.005 ? 'dug' : 'placeno'}">${kn(n.iznos - n.akontacija)}</td>
+      <td><span class="status ${n.status}">${n.status}</span>${cekaDana(n) >= +S.postavke.podsjetnik_dana ? `<span class="znacka jaka" title="Stiglo ${datum(n.stiglo_datum)}">⏰ ${cekaDana(n)} d</span>` : ''}</td>
       <td onclick="event.stopPropagation()" style="white-space:nowrap">${gumbiObavijesti(n, n.iznos - n.akontacija)}${['naručeno', 'stiglo'].includes(n.status) ? ` <button class="mali zeleni" data-preuzmi="${n.id}" title="Kupac preuzima knjige – jednim klikom preuzeto i plaćeno">✓ Preuzeto</button>` : ''}</td></tr>`).join('')
       + (vidljive.length > MAX ? `<tr><td colspan="13" class="siv">… još ${vidljive.length - MAX} narudžbi – suzi pretragu ili filter</td></tr>` : '');
     const uk = vidljive.filter(n => n.status !== 'otkazano').reduce((a, n) => a + n.iznos, 0);
@@ -512,7 +522,7 @@ function preuzmiNarudzbu(n, iznos) {
     o.innerHTML = `<div class="modal-okvir" style="height:auto;width:min(520px,95vw)">
       <h3 style="margin:0 0 6px">Preuzimanje – narudžba br. ${n.broj}</h3>
       <p style="margin:0 0 4px">${esc(n.kupac)}</p>
-      <p style="font-size:20px;margin:6px 0 14px">Za platiti: <b>${kn(Math.max(0, ost))}</b></p>
+      <p style="margin:6px 0 14px"><span class="zaplatiti">Za platiti: <b>${kn(Math.max(0, ost))}</b></span></p>
       <div class="traka">${ost > 0 ? `<button class="glavni" id="pGot">💶 Plaćeno gotovinom</button><button class="glavni" id="pKar">💳 Plaćeno karticom</button>` : `<button class="glavni" id="pBez">✓ Preuzeto (sve plaćeno)</button>`}
         ${ost > 0 ? plat : ''}<button id="pOdustani">Odustani</button></div>
       <p class="siv" style="margin:8px 0 0">Narudžba se označi kao preuzeta${ost > 0 ? ', a uplaćeno postane cijeli iznos' : ''}.</p></div>`;
@@ -607,12 +617,12 @@ async function stranicaDanas() {
   const dan = new Date().toLocaleDateString('hr-HR', { weekday: 'long', day: 'numeric', month: 'long' });
   const red = n => `<tr class="klik" data-id="${n.id}"><td>${n.broj}/${n.godina}</td><td><b>${esc(n.kupac)}</b></td><td style="white-space:nowrap">${esc(n.telefon)}</td>
     <td>${esc(n.skola || '')} ${esc(n.razred)}</td><td class="br">${kn(n.iznos - n.akontacija)}</td>
-    <td>${n.ceka == null ? '' : n.ceka === 0 ? 'stiglo danas' : `čeka ${n.ceka} d`}</td>
+    <td>${n.ceka == null ? '' : n.ceka === 0 ? 'stiglo danas' : n.ceka >= +d.podsjetnik_dana ? `<span class="znacka jaka">⏰ čeka ${n.ceka} d</span>` : `čeka ${n.ceka} d`}</td>
     <td class="nema-klik">${gumbiObavijesti(n, n.iznos - n.akontacija)} <button class="mali zeleni" data-preuzmi="${n.id}">✓ Preuzeto</button></td></tr>`;
   const tablica = (l, prazno) => l.length ? `<table><thead><tr><th>Br.</th><th>Kupac</th><th>Telefon</th><th>Škola</th><th class="br">Za platiti</th><th></th><th></th></tr></thead>
     <tbody>${l.map(red).join('')}</tbody></table>` : `<p class="siv">${prazno}</p>`;
   const kartica = (broj, tekst, link, boja = '') => `<a class="okvir" href="${link}" ${link.startsWith('#danas-') ? `onclick="event.preventDefault();document.getElementById('${link.slice(1)}').scrollIntoView({behavior:'smooth'})"` : ''} style="display:block;text-decoration:none;color:inherit;min-width:160px;flex:1;${boja}">
-    <div style="font-size:28px;font-weight:700">${broj}</div><div>${tekst} <span style="color:var(--plava);font-weight:700">→</span></div></a>`;
+    <div style="font-size:28px;font-weight:700;color:${broj ? 'var(--plava)' : '#9ca3af'}">${broj}</div><div>${tekst} <span style="color:var(--plava);font-weight:700">→</span></div></a>`;
   const kopijaStara = !d.kopija || (Date.now() - new Date(d.kopija)) / 864e5 > 2;
   const vanjskaLose = d.kopija_mapa && !String(d.kopija_vanjska).startsWith('OK');
   const naruciKom = d.naruciti.reduce((a, r) => a + r.komada, 0);
@@ -630,17 +640,17 @@ async function stranicaDanas() {
       <button onclick="location.hash='#nakladnici'">📝 Naruči od nakladnika</button>
       <button onclick="location.hash='#narudzbe'">Sve narudžbe</button></div>
     ${d.baza_greska ? `<div class="okvir" style="border-color:#b91c1c;background:#fee2e2">⚠️ <b>Baza nije ispravna.</b> Idi u <a href="#postavke">Postavke</a> i vrati zadnju ispravnu kopiju.</div>` : ''}
-    <div class="okvir" id="danas-stiglo"><b>⏰ Stiglo prije ${d.podsjetnik_dana} i više dana, a kupac nije došao (${d.stiglo_ceka.length})</b>
+    <div class="okvir" id="danas-stiglo" style="${d.stiglo_ceka.length ? 'border:2px solid #dc2626;background:#fef2f2' : ''}"><b>⏰ Stiglo prije ${d.podsjetnik_dana} i više dana, a kupac nije došao (${d.stiglo_ceka.length})</b>
       ${d.stiglo_ceka.length ? `<button class="mali" id="dPodsjeti" style="margin-left:8px">📲 Podsjeti sve redom</button>` : ''}
       ${tablica(d.stiglo_ceka, 'Nema – svi su na vrijeme došli po knjige.')}</div>
-    <div class="okvir"><b>📦 Stiglo nedavno – obavijesti kupca (${d.stiglo_novo.length})</b>
+    <div class="okvir" style="${d.stiglo_novo.length ? 'border:2px solid #3b82f6;background:#eff6ff' : ''}"><b>📦 Stiglo nedavno – obavijesti kupca (${d.stiglo_novo.length})</b>
       ${d.stiglo_novo.length ? `<button class="mali" id="dObavijesti" style="margin-left:8px">📲 Obavijesti sve redom</button>
         <button class="mali" id="dNaljepnice">🏷 Naljepnice za vrećice</button>` : ''}
       ${tablica(d.stiglo_novo, 'Nema novih.')}</div>
     ${d.naruciti.length ? `<div class="okvir"><b>📝 Treba naručiti od nakladnika</b>
       <table><tbody>${d.naruciti.map(r => `<tr><td>${esc(r.nakladnik)}</td><td class="br">${r.naslova} naslova</td><td class="br"><b>${r.komada} kom.</b></td></tr>`).join('')}</tbody></table>
       <button class="mali glavni" onclick="location.hash='#nakladnici'">Napravi narudžbenice…</button></div>` : ''}
-    <p class="siv">Zadnja automatska kopija baze: ${d.kopija ? datum(d.kopija) : '<b style="color:#b91c1c">još nema</b>'}${kopijaStara && d.kopija ? ' <b style="color:#b91c1c">(stara!)</b>' : ''}
+    <p class="siv" style="${kopijaStara || vanjskaLose ? 'padding:8px 12px;border:2px solid #dc2626;background:#fef2f2;border-radius:6px;color:#991b1b;font-weight:600' : ''}">${kopijaStara || vanjskaLose ? '⚠️ ' : ''}Zadnja automatska kopija baze: ${d.kopija ? datum(d.kopija) : '<b style="color:#b91c1c">još nema</b>'}${kopijaStara && d.kopija ? ' <b style="color:#b91c1c">(stara!)</b>' : ''}
       ${d.kopija_mapa ? ` · dodatna (USB/Drive): ${vanjskaLose ? `<b style="color:#b91c1c">${esc(d.kopija_vanjska || 'još nije napravljena')}</b>` : esc(String(d.kopija_vanjska).slice(3, 21))}` : ''}</p>`;
   const sveStiglo = d.stiglo_novo.concat(d.stiglo_ceka);
   $('#sadrzaj').onclick = async e => {
@@ -670,7 +680,7 @@ async function stranicaNarudzba(id) {
   const n = id ? await api('/api/narudzba?id=' + id) : { kupac: '', telefon: '', skola_id: '', razred: '', akontacija: 0, nacin_pl: '', napomena: '', status: 'naručeno', stavke: [] };
   $('#sadrzaj').innerHTML = `
     <div class="unos">
-    <h2>${id ? `Narudžba br. ${n.broj}/${n.godina} <span class="siv">${datum(n.datum)}</span>` : 'Nova narudžba'}</h2>
+    <h2>${id ? `Narudžba br. ${n.broj}/${n.godina} <span class="siv">${datum(n.datum)}</span> <span class="status ${n.status}" style="font-size:16px;vertical-align:2px">${n.status}</span>` : 'Nova narudžba'}</h2>
     <div class="polja">
       <label><span>Telefon (mobitel)<span class="obv">*</span></span><input id="telefon" required value="${esc(n.telefon)}" placeholder="upiši broj – stari kupci se popune sami"><span id="kupacPrijedlog"></span></label>
       <label><span>Kupac (ime i prezime)<span class="obv">*</span></span><input id="kupac" required value="${esc(n.kupac)}" placeholder="ime i prezime"></label>
@@ -687,7 +697,7 @@ async function stranicaNarudzba(id) {
     <table><thead><tr><th>#</th><th>Naziv</th><th>Nakladnik</th><th class="br">Kol.</th><th class="br">Stiglo</th><th class="br">Cijena</th><th class="br">Iznos</th><th></th></tr></thead><tbody id="stavke"></tbody></table>
     <div class="zbroj"><span>Ukupno: <b id="ukupno"></b></span>
       <label>Uplaćeno (akontacija): <input id="akontacija" value="${n.akontacija || ''}" style="width:90px;text-align:right"> €</label>
-      <span>Za platiti: <b id="ostatak"></b></span></div>
+      <span class="zaplatiti">Za platiti: <b id="ostatak"></b></span></div>
     <div class="polja">
       <label>Način plaćanja<select id="nacin_pl">${['', 'Gotovina', 'Kartica', 'Virman'].map(v => `<option ${v === n.nacin_pl ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
       <label>Status<select id="status">${statusOpcije(n.status)}</select></label>
@@ -891,14 +901,14 @@ function stranicaKompleti() {
         Knjige se traže po barkodu (i u Vulpesu), pa po nazivu; ako ih nema, dodaju se.</p>
       <div class="traka"><input type="file" id="uvozDatoteka" accept=".xlsx,.csv,.txt"><button class="glavni" id="uvozi">Uvezi</button>
         <a href="/csv/predlozak">Preuzmi predložak</a></div></div>
-    ${S.kompleti_stari ? `<p class="siv">${S.kompleti_stari} kompleta još ima popis iz prošle sezone (žuto) – osvježi ih kad škole objave nove popise.</p>` : ''}
+    ${S.kompleti_stari ? `<div class="okvir" style="background:#fef9c3;border-color:#eab308">⚠️ <b>${S.kompleti_stari}</b> kompleta još ima popis iz prošle sezone (žuto) – osvježi ih kad škole objave nove popise.</div>` : ''}
     <table><thead><tr><th><input type="checkbox" id="sve"></th><th>Škola</th><th>Razred</th><th>Komplet / smjer</th><th class="br">Knjiga</th><th class="br">Cijena</th><th>Popis za</th></tr></thead><tbody id="redovi"></tbody></table>`;
   const crtaj = () => {
     const tipSkole = id => (S.skole.find(s => s.id == id) || {}).tip;
     $('#redovi').innerHTML = S.kompleti.filter(k => (!S.kf || k.skola_id == S.kf) && (!S.razina || tipSkole(k.skola_id) === S.razina)).map(k => {
       const cij = k.knjige.map(knjigaPoId).filter(Boolean).reduce((a, x) => a + x.cijena, 0);
       const star = (k.azurirano || 0) < S.sezona;
-      return `<tr class="klik" style="${star ? 'background:#fef9c3' : ''}" onclick="urediKomplet(${k.id})"><td onclick="event.stopPropagation()"><input type="checkbox" class="oznaka" value="${k.id}"></td><td>${esc(k.skola || '')}</td><td>${esc(k.razred)}</td><td>${esc(k.naziv)}</td><td class="br">${k.knjige.length}</td><td class="br">${kn(cij)}</td><td>${k.azurirano || ''}${star ? ' (stari)' : ''}</td></tr>`;
+      return `<tr class="klik" style="${star ? 'background:#fef9c3' : ''}" onclick="urediKomplet(${k.id})"><td onclick="event.stopPropagation()"><input type="checkbox" class="oznaka" value="${k.id}"></td><td>${esc(k.skola || '')}</td><td>${esc(k.razred)}</td><td>${esc(k.naziv)}</td><td class="br">${k.knjige.length}</td><td class="br">${kn(cij)}</td><td>${k.azurirano || ''}${star ? ' <span class="znacka" style="background:#fde68a;color:#854d0e">stari popis</span>' : ''}</td></tr>`;
     }).join('');
   };
   $('#kSkola').onchange = e => { S.kf = e.target.value; crtaj(); };
@@ -1091,8 +1101,8 @@ function stranicaKnjige() {
       .sort((a, b) => S.knf ? a.naziv.localeCompare(b.naziv, 'hr') : 0);
     $('#kInfo').textContent = l.length + ' knjiga';
     $('#redovi').innerHTML = l.slice(0, 300).map(k => `<tr class="klik ${k.aktivna ? '' : 'neaktivna'}" onclick="urediKnjigu(${k.id})">
-      <td>${esc(k.naziv)}<br><span class="siv">${esc(k.autori)}</span></td><td>${esc(k.vrsta)}</td><td>${esc(k.nakladnik)}</td><td>${esc(k.barkod)}</td>
-      <td class="br">${kn(k.cijena)}</td><td>${k.vulpes_sifra ? '✓ ' + k.vulpes_sifra : ''}</td></tr>`).join('') +
+      <td>${esc(k.naziv)}<br><span class="siv">${esc(k.autori)}</span></td><td>${esc(k.vrsta)}</td><td>${esc(k.nakladnik)}</td><td>${esc(k.barkod) || (k.aktivna ? '<span class="znacka crvena">nema barkod</span>' : '')}</td>
+      <td class="br">${k.cijena ? kn(k.cijena) : (k.aktivna ? '<span class="znacka crvena">nema cijene</span>' : kn(0))}</td><td>${k.vulpes_sifra ? '✓ ' + k.vulpes_sifra : ''}</td></tr>`).join('') +
       (l.length > 300 ? `<tr><td colspan="6" class="siv">… još ${l.length - 300}, suzi pretragu</td></tr>` : '');
   };
   $('#trazi').oninput = crtaj; $('#neakt').onchange = crtaj; $('#kNakl').onchange = crtaj; $('#kVrsta').onchange = crtaj;
@@ -1294,12 +1304,13 @@ function stranicaStiglo() {
     $('#pRez').innerHTML = `
       <div class="okvir"><b>Raspoređeno:</b> ${r.stavke.reduce((a, s) => a + s.raspodijeljeno, 0)} kom.
         ${visak.length ? `<br><span class="siv">Nije bilo narudžbe za: ${visak.map(s => `${esc(s.naziv)} (${s.visak})`).join(', ')} – to ide na policu.</span>` : ''}</div>
-      <h3>Kompletne narudžbe (${r.kompletne.length})</h3>
-      ${r.kompletne.length ? '<p class="siv">Ove narudžbe su odmah označene kao "stiglo". Obavijesti kupce:</p>' : ''}
+      <div class="okvir" style="${r.kompletne.length ? 'border:2px solid var(--zelena);background:#f0fdf4' : 'border:2px solid #f59e0b;background:#fffbeb'}">
+      <div style="font-size:20px;font-weight:700;color:${r.kompletne.length ? 'var(--zelena)' : '#92400e'};margin-bottom:6px">${r.kompletne.length ? `✅ Kompletno: ${r.kompletne.length} narudžbi – obavijesti kupce` : 'Nijedna narudžba još nije kompletna'}</div>
+      ${r.kompletne.length ? '<p class="siv">Ove narudžbe su odmah označene kao "stiglo".</p>' : ''}
       ${r.kompletne.length ? `<table><thead><tr><th><input type="checkbox" id="sve" checked></th><th>Br.</th><th>Kupac</th><th>Telefon</th><th class="br">Za platiti</th><th>Obavijesti</th></tr></thead><tbody>
         ${r.kompletne.map(n => `<tr><td><input type="checkbox" class="oznaka" value="${n.id}" checked></td><td>${n.broj}</td><td>${esc(n.kupac)}</td><td>${esc(n.telefon)}</td>
           <td class="br">${kn(n.iznos - n.akontacija)}</td><td>${gumbiObavijesti(n, n.iznos - n.akontacija)}</td></tr>`).join('')}</tbody></table>
-        <div class="traka" style="margin-top:8px"><button class="glavni" id="pObavijesti">📲 Obavijesti sve označene</button></div>` : '<p class="siv">Nijedna narudžba još nije kompletna.</p>'}`;
+        <div class="traka" style="margin-top:8px"><button class="glavni" id="pObavijesti">📲 Obavijesti sve označene</button></div>` : ''}</div>`;
     if ($('#pObavijesti')) $('#pObavijesti').onclick = () => obavijestiSve(r.kompletne.filter(n => oznacene().includes(n.id)));
     if ($('#sve')) $('#sve').onchange = e => document.querySelectorAll('.oznaka').forEach(c => c.checked = e.target.checked);
   };
@@ -1315,9 +1326,9 @@ async function stranicaNakladnici() {
       ${S.razina ? '' : '<br>Gore desno odaberi "Osnovne" ili "Srednje" da ih naručuješ odvojeno.'}</span>
       <div class="desno"><button class="glavni" id="sveNar">⚡ Napravi sve narudžbenice odjednom</button><button onclick="location.hash='#zbirno'">Zbirni popis svih knjiga</button></div></div>
     <table><thead><tr><th>Nakladnik</th><th class="br">Naslova za naručiti</th><th class="br">Komada</th><th></th></tr></thead><tbody>
-      ${saz.map(s => `<tr><td>${esc(s.nakladnik)}</td><td class="br">${s.naslova}</td><td class="br"><b>${s.komada}</b></td>
+      ${saz.map(s => `<tr style="${s.komada ? 'box-shadow:inset 4px 0 0 var(--plava)' : ''}"><td>${esc(s.nakladnik)}</td><td class="br">${s.naslova}</td><td class="br">${s.komada ? `<span class="velbroj">${s.komada}</span>` : '<span class="siv">0</span>'}</td>
         <td><button class="${s.komada ? 'glavni' : ''}" data-nak="${esc(s.nakladnik)}">Napravi narudžbenicu</button></td></tr>`).join('')
-        || '<tr><td colspan="4" class="siv">Nema otvorenih narudžbi kupaca.</td></tr>'}</tbody></table>
+        || '<tr><td colspan="4" style="color:var(--zelena);font-weight:600">✅ Sve je naručeno – nema ništa za naručiti.</td></tr>'}</tbody></table>
     <div class="okvir" style="margin-top:16px"><b style="font-size:17px">Vraćanje viška nakladniku (povratnica)</b> <span class="siv">– višak = naručeno od nakladnika − ono što trebaju kupci (otkazane narudžbe se ne broje)</span>
       <div class="traka" style="margin-top:6px"><select id="povNak"><option value="">— nakladnik —</option>${[...new Set(nar.filter(n => n.godina == S.sezona).map(n => n.nakladnik))].sort().map(x => `<option>${esc(x)}</option>`).join('')}</select>
         <button id="povNapravi">Napravi povratnicu</button></div></div>
@@ -1538,8 +1549,8 @@ async function stranicaPredbiljezbe() {
       <div class="traka" style="margin-top:6px"><a class="mali" href="http://localhost:8766/" target="_blank">Pogledaj stranicu kako je vide roditelji</a></div></div>
     <div class="traka"><b>Prikaži:</b> <select id="pfStatus">${['nova', 'prihvaćeno', 'odbijeno', ''].map(v => `<option value="${v}" ${v === S.pf ? 'selected' : ''}>${v || 'sve'}</option>`).join('')}</select>
       <span class="siv">${l.length} predbilježbi</span></div>
-    ${l.map(x => `<div class="okvir">
-      <div class="traka"><b>#${x.broj}</b> <span class="siv">${datum(x.vrijeme.slice(0, 10))} ${x.vrijeme.slice(11, 16)}</span>
+    ${l.map(x => `<div class="okvir" style="${x.status === 'nova' ? 'border-left:6px solid #dc2626' : ''}">
+      <div class="traka">${x.status === 'nova' ? '<span class="znacka jaka">NOVO</span>' : ''}<b>#${x.broj}</b> <span class="siv">${datum(x.vrijeme.slice(0, 10))} ${x.vrijeme.slice(11, 16)}</span>
         <b>${esc(x.kupac)}</b> · ${esc(x.telefon)} ${x.email ? '· ' + esc(x.email) : ''} · ${esc(x.skola || '')} ${esc(x.razred)}. r. <span class="siv">${esc(x.komplet || '')}</span>
         <span class="status ${x.status === 'odbijeno' ? 'otkazano' : x.status === 'prihvaćeno' ? 'preuzeto' : ''}">${x.status}</span>
         <div class="desno">${x.narudzba_id ? `<a class="mali" href="#narudzba/${x.narudzba_id}">Narudžba br. ${x.narudzba_broj}</a>` :
@@ -1643,7 +1654,7 @@ function stranicaPostavke() {
       <label>Rabljene: prodaja (% nove cijene)<input id="rabljene_prodaja_posto" value="${esc(p.rabljene_prodaja_posto)}"></label>
       <label class="sirok">Dodatna kopija baze – mapa na USB-u ili Google Drive (npr. E:\\ ili G:\\Moj disk\\Knjige). Program tamo svaki dan stavi kopiju.
         <input id="kopija_mapa" value="${esc(p.kopija_mapa)}" placeholder="prazno = samo kopija u mapi programa">
-        ${p.kopija_stanje ? `<span class="siv" style="color:${p.kopija_stanje.startsWith('OK') ? '#166534' : '#991b1b'}">Zadnja dodatna kopija: ${esc(p.kopija_stanje)}</span>` : ''}</label>
+        ${p.kopija_stanje ? `<span style="display:block;padding:6px 10px;border-radius:6px;border:1px solid ${p.kopija_stanje.startsWith('OK') ? '#86efac;background:#dcfce7;color:#166534' : '#fca5a5;background:#fee2e2;color:#991b1b'}">${p.kopija_stanje.startsWith('OK') ? '✅' : '⚠️'} Zadnja dodatna kopija: ${esc(p.kopija_stanje)}</span>` : ''}</label>
       <label class="sirok">Vulpes – mapa s podacima za tekuću godinu (npr. C:\\ROBA\\2026) ili put do artikli.DBF
         <input id="vulpes_artikli" value="${esc(p.vulpes_artikli)}"></label>
     </div>
